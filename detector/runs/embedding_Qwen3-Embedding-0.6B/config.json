@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3-Embedding-0.6B",
+  "revision": null,
+  "max_tokens": 8192,
+  "query_instruction": "Instruct: Given a pull request description, retrieve the code diff that implements it\nQuery: ",
+  "data": "C:\\Users\\jacks\\git\\school\\TAI4SWE_Group_Project\\data\\prmci_pairs.jsonl",
+  "cv_folds": 5,
+  "cv_seed": 0,
+  "scored": "2026-11-17T16:28:53+00:00"
+}

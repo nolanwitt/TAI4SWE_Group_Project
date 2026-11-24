@@ -1,3 +1,7 @@
 data/
 data_pipeline/cache/
 __pycache__/
+detector/runs/*/exchanges/
+detector/runs/*/embeddings.npz
+detector/runs/*.log
+detector/cache/

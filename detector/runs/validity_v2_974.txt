@@ -1,0 +1,59 @@
+974 scored PRs from runs/v2_dev, runs/v2_test; outcomes found for 974
+
+=== All PRs: 974 PRs, 974 closed, 0 still open (excluded from acceptance)
+
+ by detector:
+  group                    PRs  closed  accepted  median merge h
+  aligned                  548     548     73.2%             0.1
+  partial                  146     146     65.8%            18.1
+  misaligned               280     280      9.6%             5.0
+  high = misaligned: accepted vs flag: chi2 305.77, p 1.83e-68; merge time flagged vs not: Mann-Whitney p 0.00373 (merged: 27 flagged, 497 not)
+  high = partial+misaligned: accepted vs flag: chi2 187.48, p 1.13e-42; merge time flagged vs not: Mann-Whitney p 1.68e-17 (merged: 123 flagged, 401 not)
+
+ by agent, detector high = partial+misaligned:
+  agent          closed  flagged  acc. flagged  acc. not
+  Claude_Code        73       18         61.1%     72.7%
+  Copilot           332      257         10.5%     56.0%
+  Cursor            100       39         59.0%     70.5%
+  Devin             107       40         57.5%     52.2%
+  OpenAI_Codex      362       72         54.2%     83.1%
+  agent-adjusted (Mantel-Haenszel) odds ratio of acceptance, flagged vs not: 0.32, p 6.81e-15
+
+ by human labels:
+  group                    PRs  closed  accepted  median merge h
+  aligned                  542     542     73.6%             0.1
+  partial                  167     167     61.1%             2.4
+  misaligned               265     265      8.7%            20.4
+  high = misaligned: accepted vs flag: chi2 295.68, p 2.88e-66; merge time flagged vs not: Mann-Whitney p 0.00017 (merged: 23 flagged, 501 not)
+  high = partial+misaligned: accepted vs flag: chi2 191.29, p 1.66e-43; merge time flagged vs not: Mann-Whitney p 3.03e-12 (merged: 125 flagged, 399 not)
+
+ mci_score vs merge time (merged PRs): Spearman 0.292, p 8.84e-12
+
+=== Readable-diff PRs only: 733 PRs, 733 closed, 0 still open (excluded from acceptance)
+
+ by detector:
+  group                    PRs  closed  accepted  median merge h
+  aligned                  535     535     73.6%             0.1
+  partial                  145     145     66.2%            18.1
+  misaligned                53      53     47.2%             6.1
+  high = misaligned: accepted vs flag: chi2 13.41, p 0.00025; merge time flagged vs not: Mann-Whitney p 0.00158 (merged: 25 flagged, 490 not)
+  high = partial+misaligned: accepted vs flag: chi2 10.27, p 0.00135; merge time flagged vs not: Mann-Whitney p 1.07e-17 (merged: 121 flagged, 394 not)
+
+ by agent, detector high = partial+misaligned:
+  agent          closed  flagged  acc. flagged  acc. not
+  Claude_Code        72       17         64.7%     72.7%
+  Copilot           108       38         65.8%     58.6%
+  Cursor             99       39         59.0%     70.0%
+  Devin             100       37         62.2%     52.4%
+  OpenAI_Codex      354       67         58.2%     82.9%
+  agent-adjusted (Mantel-Haenszel) odds ratio of acceptance, flagged vs not: 0.66, p 0.0203
+
+ by human labels:
+  group                    PRs  closed  accepted  median merge h
+  aligned                  526     526     74.7%             0.1
+  partial                  166     166     60.8%             2.4
+  misaligned                41      41     51.2%            21.7
+  high = misaligned: accepted vs flag: chi2 6.60, p 0.0102; merge time flagged vs not: Mann-Whitney p 3.85e-05 (merged: 21 flagged, 494 not)
+  high = partial+misaligned: accepted vs flag: chi2 16.95, p 3.84e-05; merge time flagged vs not: Mann-Whitney p 2.15e-12 (merged: 122 flagged, 393 not)
+
+ mci_score vs merge time (merged PRs): Spearman 0.296, p 7.22e-12
