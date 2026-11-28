@@ -25,6 +25,7 @@ Input: `../data/prmci_pairs.jsonl` from `data_pipeline/` (run that first).
 | `tests/` | no-GPU tests: `python -m unittest discover tests` |
 | `FROZEN.md` | the frozen detector: settings, test-split results, how to run on new data |
 | `run_comparison.ps1` | runs v2 + v2-fewshot on a split in its own window |
+| `run_aidev.ps1` | week 3: frozen detector on the two AIDev drift samples (`data_pipeline/06_aidev_sample.py`) |
 | `RUN_ENV.md` | machine / model / server setup for the recorded runs |
 
 ## Run

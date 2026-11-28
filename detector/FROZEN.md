@@ -50,18 +50,33 @@ Trivial rule "empty diff = misaligned", Full, high = misaligned: F1 0.878. Embed
 Result runs: `runs/v1_medium` (all 974), `runs/v2_dev`, `runs/v2_test`, `runs/v2fs_dev`, `runs/v2fs_test`,
 `runs/embedding_Qwen3-Embedding-0.6B`. Rescore with `python score.py runs/<name> [--split test]`.
 
-## Week 3: run on the new AIDev sample
+## Week 3: run on the AIDev drift samples
+
+The 974 are not a random sample (PR-MCI picked them stratified by their own similarity score, plus extra
+empty-diff and taxonomy cases), so "974 vs. a new sample" would mix up time and sampling. Instead
+`data_pipeline/06_aidev_sample.py` draws two random samples the same way, 1500 PRs each, from AIDev v4
+with PR-MCI's filters and the 974's agent mix:
+
+- **before**: created May–Jul 2025 (the last 3 months PR-MCI could see)
+- **after**: created Aug–Oct 2025 (after the cutoff)
 
 ```
-python run.py --name frozen_aidev --data <path/to/sample.jsonl>            # own terminal; resumable
-python drift.py --ref runs/v2_dev runs/v2_test --new runs/frozen_aidev     # Q3 drift + chi-square
-python validity.py runs/frozen_aidev --outcomes-file <AIDev table> --revision <release>
+cd ../data_pipeline && python 06_aidev_sample.py && cd ../detector         # writes data/aidev_{before,after}.jsonl
+powershell -ExecutionPolicy Bypass -File run_aidev.ps1                     # own window; ~2 h per sample; resumable
+python drift.py --ref runs/aidev_before --new runs/aidev_after             # Q3 drift + chi-square
+python validity.py runs/aidev_before runs/aidev_after                      # outcomes from AIDev v4 (the default)
 ```
 
-`drift.py` compares the detector with itself (its verdicts on the 974 vs. on the new sample), so differences
-are not detector-vs-human differences. Sanity check: dev vs. test halves of the 974 show no drift
-(all p > 0.5), as they should. It also reports the diff-status and agent mix and an agent-adjusted flag
-rate, because a shift in which agents appear can look like drift.
+`drift.py` compares the detector with itself, so differences are not detector-vs-human differences. Sanity
+check: dev vs. test halves of the 974 show no drift (all p > 0.5), as they should. It also reports the
+diff-status mix and an agent-adjusted flag rate.
+
+Caveats for the slides:
+- Task type is an input to the prompt. AIDev's LLM task labels stop at July 2025, so both samples get
+  task types from a title rule instead (73.8% agreement with AIDev's labels on the before sample).
+- Closed PRs only, as in PR-MCI. AIDev v4 ends 2025-10-24, so the latest PRs had less time to close
+  (82% of October PRs are closed vs. 95% in July); slow, possibly messier PRs are a bit under-represented
+  in the after sample.
 
 ## Validity on the 974 (frozen v2)
 
@@ -82,3 +97,39 @@ Full output: `runs/validity_v2_974.txt`. All 974 PRs are closed. Acceptance = me
   (Mantel-Haenszel), flagged PRs still have lower odds of acceptance: OR 0.32 on all PRs (p ~ 7e-15),
   0.66 on Readable-diff PRs (p = 0.02). Not uniform: on readable diffs Devin and Copilot go the other way.
 - This is association, not causation: the description does not necessarily cause the rejection.
+
+## Week 3 results: drift (before vs. after the cutoff)
+
+Full output: `runs/drift_aidev.txt`, `runs/validity_aidev.txt`. 1500 PRs per period, 1498 scored in each
+(2 per period hit the reply cap, `output_truncated`). Agent mix identical by design.
+
+| | before (May–Jul 2025) | after (Aug–Oct 2025) | p |
+|---|---|---|---|
+| flagged (partial + misaligned) | 26.2% | 25.9% | 0.90 |
+| misaligned | 7.5% | 10.0% | 0.017 |
+| phantom_changes, share of flagged | 16.1% | 28.4% | types: 0.0007 |
+| understated_scope, share of flagged | 62.2% | 50.5% | |
+| empty-diff PRs | 1.9% | 3.5% | 0.06 |
+| Readable-diff: flagged / misaligned | 25.0% / 5.9% | 23.5% / 7.1% | 0.38 / 0.24 |
+
+- **How much MCI: no change.** The flag rate is the same, also adjusted for agent (OR 0.99, p 0.90).
+- **What kind: shifted.** More flagged PRs describe changes that are not there (phantom), fewer understate.
+  Part of this is the near doubling of empty-diff PRs; on readable diffs the type shift is weaker (p 0.025)
+  and the misaligned rate change is not significant.
+- **Per agent it moves in opposite directions:** Copilot 41.7% -> 34.1% flagged, Codex 10.8% -> 17.2%.
+- About ten tests are reported; with a Bonferroni correction only the type shift (p 0.0007) clearly survives.
+
+## Week 3 results: validity on the random samples (2996 PRs)
+
+| detector label | PRs | accepted | median hours to merge |
+|---|---|---|---|
+| aligned | 2216 | 72.0% | 0.2 |
+| partial | 518 | 71.8% | 7.8 |
+| misaligned | 262 | 47.3% | 0.8 |
+
+- **Merge time holds up:** flagged PRs take much longer to merge (Mann-Whitney p ~ 1e-45, also on readable
+  diffs); mci_score vs. merge time Spearman 0.25.
+- **Acceptance mostly does not, on a random sample:** misaligned PRs are accepted less (47% vs 72%), but that
+  is mostly empty-diff PRs; on readable diffs it is 65% vs 72% (p 0.04), and adjusted for agent the flag has
+  no effect on acceptance (OR 0.94, p 0.50; readable diffs 1.18, p 0.09). On the hand-picked 974 it was
+  OR 0.32, so the strong acceptance link there partly reflects how those PRs were chosen.

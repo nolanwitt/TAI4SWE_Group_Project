@@ -10,7 +10,11 @@ python 02_pr_meta.py      # title/body/url from AIDev pull_request (pinned revis
 python 03_diffs.py        # per-file patches + commit messages (streams pr_commit_details, ~1.3 GB at v4)
 python 04_build_jsonl.py  # join -> data/prmci_pairs.jsonl
 python 05_validate.py     # asserts 974 PRs / label counts, prints data-quality report
+python 06_aidev_sample.py # Q3 drift: 2 random unlabeled samples, before/after the PR-MCI cutoff
 ```
+
+`06_aidev_sample.py` writes `../data/aidev_before.jsonl` and `aidev_after.jsonl` (1500 PRs each, same record
+schema without `label`, plus `period` and `created_at`). Design and caveats: its docstring and `detector/FROZEN.md`.
 
 ## Record schema
 
