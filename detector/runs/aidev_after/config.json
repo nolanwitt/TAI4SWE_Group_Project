@@ -1,0 +1,16 @@
+{
+  "prompt": "prompt_v2.md",
+  "prompt_hash": "c4e29f4087ed",
+  "think": "medium",
+  "temperature": null,
+  "seed": null,
+  "reply_tokens": 4096,
+  "model_file": "gpt-oss-20b-MXFP4.gguf",
+  "build": "b12242-3b4d6ab3f",
+  "n_ctx": 65536,
+  "server_temperature": 1.0,
+  "server_top_p": 1.0,
+  "order_seed": 0,
+  "data": "..\\data\\aidev_after.jsonl",
+  "started": "2026-11-28T09:49:09+00:00"
+}

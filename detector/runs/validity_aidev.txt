@@ -1,0 +1,44 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2996 scored PRs from runs/aidev_before, runs/aidev_after; outcomes found for 2996
+
+=== All PRs: 2996 PRs, 2996 closed, 0 still open (excluded from acceptance)
+
+ by detector:
+  group                    PRs  closed  accepted  median merge h
+  aligned                 2216    2216     72.0%             0.2
+  partial                  518     518     71.8%             7.8
+  misaligned               262     262     47.3%             0.8
+  high = misaligned: accepted vs flag: chi2 67.81, p 1.8e-16; merge time flagged vs not: Mann-Whitney p 0.0267 (merged: 124 flagged, 1968 not)
+  high = partial+misaligned: accepted vs flag: chi2 19.07, p 1.26e-05; merge time flagged vs not: Mann-Whitney p 3.01e-45 (merged: 496 flagged, 1596 not)
+
+ by agent, detector high = partial+misaligned:
+  agent          closed  flagged  acc. flagged  acc. not
+  Claude_Code       222       70         62.9%     75.7%
+  Copilot          1021      387         55.8%     57.1%
+  Cursor            307       79         67.1%     52.2%
+  Devin             330       88         60.2%     58.7%
+  OpenAI_Codex     1116      156         83.3%     89.4%
+  agent-adjusted (Mantel-Haenszel) odds ratio of acceptance, flagged vs not: 0.94, p 0.504
+
+ mci_score vs merge time (merged PRs): Spearman 0.251, p 2.23e-31
+
+=== Readable-diff PRs only: 2914 PRs, 2914 closed, 0 still open (excluded from acceptance)
+
+ by detector:
+  group                    PRs  closed  accepted  median merge h
+  aligned                 2207    2207     72.3%             0.2
+  partial                  518     518     71.8%             7.8
+  misaligned               189     189     65.1%             0.9
+  high = misaligned: accepted vs flag: chi2 4.05, p 0.044; merge time flagged vs not: Mann-Whitney p 0.018 (merged: 123 flagged, 1967 not)
+  high = partial+misaligned: accepted vs flag: chi2 1.23, p 0.266; merge time flagged vs not: Mann-Whitney p 1.1e-45 (merged: 495 flagged, 1595 not)
+
+ by agent, detector high = partial+misaligned:
+  agent          closed  flagged  acc. flagged  acc. not
+  Claude_Code       222       70         62.9%     75.7%
+  Copilot           941      315         68.6%     57.8%
+  Cursor            306       78         66.7%     52.2%
+  Devin             330       88         60.2%     58.7%
+  OpenAI_Codex     1115      156         83.3%     89.4%
+  agent-adjusted (Mantel-Haenszel) odds ratio of acceptance, flagged vs not: 1.18, p 0.0904
+
+ mci_score vs merge time (merged PRs): Spearman 0.253, p 7.03e-32

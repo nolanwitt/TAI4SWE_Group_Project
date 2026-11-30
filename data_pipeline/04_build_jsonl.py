@@ -13,6 +13,72 @@ def nn(x):
     return x.item() if hasattr(x, "item") else x
 
 
+def build_record(pid, m, fg, cg, agent, task_type, label=None):
+    """One JSONL record. m: the PR's AIDev pull_request row; fg / cg: its file / commit rows (or None).
+    label is None for unlabeled PRs (the AIDev drift samples from 06_aidev_sample.py)."""
+    flist = []
+    if fg is not None:
+        for r in fg.itertuples(index=False):
+            flist.append({
+                "filename": nn(r.filename), "status": nn(r.status),
+                "additions": nn(r.additions), "deletions": nn(r.deletions),
+                "sha": nn(r.sha), "patch": nn(r.patch),
+            })
+    clist = [] if cg is None else [
+        {"sha": r.sha, "message": nn(r.message)} for r in cg.itertuples(index=False)
+    ]
+
+    # Flat diff: per-commit patches in stored order (same as the original study).
+    diff = "\n".join(
+        f"--- {f['filename']} ({f['sha'][:8] if f['sha'] else ''})\n{f['patch']}"
+        for f in flist if f["patch"]
+    )
+    seen, dup = set(), 0
+    for f in flist:
+        dup += f["filename"] in seen
+        seen.add(f["filename"])
+
+    n_missing = sum(f["patch"] is None for f in flist)
+    changed = sum((f["additions"] or 0) + (f["deletions"] or 0) for f in flist)
+    if not flist:
+        diff_status = "no_file_rows"        # PR has no recorded file changes
+    elif diff:
+        diff_status = "partial" if n_missing else "ok"
+    elif changed == 0:
+        diff_status = "empty"               # commits exist but change nothing (e.g. "Initial plan")
+    else:
+        diff_status = "patch_unavailable"   # lines changed, but AIDev dropped the patch text
+
+    rec = {
+        "pr_id": int(pid),
+        "pr_number": nn(m["number"]),
+        "html_url": nn(m["html_url"]),
+        "repo_url": nn(m["repo_url"]),
+        "agent": agent,
+        "task_type": task_type,
+        "title": nn(m["title"]),
+        "body": nn(m["body"]),
+        "commits": clist,
+        "files": flist,
+        "diff": diff,
+        "diff_status": diff_status,
+        "has_readable_diff": diff_status in ("ok", "partial"),
+        "stats": {
+            "n_commits": len(clist),
+            "n_file_rows": len(flist),
+            "n_unique_files": len(seen),
+            "n_repeat_file_rows": dup,
+            "n_missing_patch": n_missing,
+            "additions": int(sum(f["additions"] or 0 for f in flist)),
+            "deletions": int(sum(f["deletions"] or 0 for f in flist)),
+            "diff_chars": len(diff),
+        },
+    }
+    if label is not None:
+        rec["label"] = label
+    return rec
+
+
 def main() -> None:
     labels = pd.read_parquet(LABELS_PARQUET)
     meta = pd.read_parquet(META_PARQUET).set_index("pr_id")
@@ -26,74 +92,9 @@ def main() -> None:
     n = 0
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         for lab in labels.sort_values("pr_id").itertuples(index=False):
-            pid = lab.pr_id
-            m = meta.loc[pid]
-            fg = files_by_pr.get(pid)
-            cg = commits_by_pr.get(pid)
-
-            flist = []
-            if fg is not None:
-                for r in fg.itertuples(index=False):
-                    flist.append({
-                        "filename": nn(r.filename), "status": nn(r.status),
-                        "additions": nn(r.additions), "deletions": nn(r.deletions),
-                        "sha": nn(r.sha), "patch": nn(r.patch),
-                    })
-            clist = [] if cg is None else [
-                {"sha": r.sha, "message": nn(r.message)} for r in cg.itertuples(index=False)
-            ]
-
-            # Flat diff: per-commit patches in stored order (same as the original study).
-            diff = "\n".join(
-                f"--- {f['filename']} ({f['sha'][:8] if f['sha'] else ''})\n{f['patch']}"
-                for f in flist if f["patch"]
-            )
-            seen, dup = set(), 0
-            for f in flist:
-                dup += f["filename"] in seen
-                seen.add(f["filename"])
-
-            n_missing = sum(f["patch"] is None for f in flist)
-            changed = sum((f["additions"] or 0) + (f["deletions"] or 0) for f in flist)
-            if not flist:
-                diff_status = "no_file_rows"        # PR has no recorded file changes
-            elif diff:
-                diff_status = "partial" if n_missing else "ok"
-            elif changed == 0:
-                diff_status = "empty"               # commits exist but change nothing (e.g. "Initial plan")
-            else:
-                diff_status = "patch_unavailable"   # lines changed, but AIDev dropped the patch text
-
-            rec = {
-                "pr_id": int(pid),
-                "pr_number": nn(m["number"]),
-                "html_url": nn(m["html_url"]),
-                "repo_url": nn(m["repo_url"]),
-                "agent": lab.agent,
-                "task_type": lab.task_type,
-                "title": nn(m["title"]),
-                "body": nn(m["body"]),
-                "commits": clist,
-                "files": flist,
-                "diff": diff,
-                "diff_status": diff_status,
-                "has_readable_diff": diff_status in ("ok", "partial"),
-                "stats": {
-                    "n_commits": len(clist),
-                    "n_file_rows": len(flist),
-                    "n_unique_files": len(seen),
-                    "n_repeat_file_rows": dup,
-                    "n_missing_patch": sum(f["patch"] is None for f in flist),
-                    "additions": int(sum(f["additions"] or 0 for f in flist)),
-                    "deletions": int(sum(f["deletions"] or 0 for f in flist)),
-                    "diff_chars": len(diff),
-                },
-                "label": {
-                    "alignment": lab.alignment,
-                    "mci_high": bool(lab.mci_high),
-                    "mci_type": nn(lab.mci_type),
-                },
-            }
+            label = {"alignment": lab.alignment, "mci_high": bool(lab.mci_high), "mci_type": nn(lab.mci_type)}
+            rec = build_record(lab.pr_id, meta.loc[lab.pr_id], files_by_pr.get(lab.pr_id),
+                               commits_by_pr.get(lab.pr_id), lab.agent, lab.task_type, label)
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             n += 1
     print(f"wrote {n} records to {OUT} ({OUT.stat().st_size/1e6:.1f} MB)")
