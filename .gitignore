@@ -5,3 +5,4 @@ detector/runs/*/exchanges/
 detector/runs/*/embeddings.npz
 detector/runs/*.log
 detector/cache/
+evaluation/cache/
